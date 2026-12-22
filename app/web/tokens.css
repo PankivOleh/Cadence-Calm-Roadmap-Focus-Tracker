@@ -1,0 +1,534 @@
+/* Roadmap Tracker — Semantic Design Tokens & Theme Engine
+ * Derived 1:1 from _figma_refs/figma_css.txt (Warm Obsidian & Mineral default).
+ * Zero hardcoded colors should appear in component styles (styles.css).
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Typography */
+  --font-sans: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", "Consolas", ui-monospace, monospace;
+
+  /* Radii (8px grid) */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 24px;
+  --radius-full: 999px;
+
+  /* Spacing & Density (defaults = comfortable / Figma 8px grid) */
+  --sidebar-width: 240px;
+  --card-pad-y: 24px;
+  --card-pad-x: 24px;
+  --main-pad-y: 32px;
+  --main-pad-x: 32px;
+  --gap-section: 24px;
+  --gap-card: 16px;
+
+  /* Atmospheric glass default */
+  --surface-blur: 8px;
+  --wallpaper-dim: 48%;
+  --wallpaper-blur: 4px;
+
+  /* Theme: Warm Obsidian & Mineral (Default Dark) */
+  --bg-canvas: #0D0E11;
+  --bg-sidebar: rgba(18, 20, 24, 0.87);
+  --surface-card: rgba(23, 25, 31, 0.85);
+  --surface-elevated: #1F222A;
+  --surface-inset: #121419;
+  --surface-hover: rgba(255, 255, 255, 0.045);
+
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-hover: rgba(255, 255, 255, 0.14);
+  --border-input: rgba(255, 255, 255, 0.22);
+  --track-neutral: #30343D;
+
+  --text-primary: #F3F1EC;
+  --text-secondary: #8A8F9E;
+  --text-muted: #5B6070;
+
+  --accent-primary: #6BA887;
+  --accent-on-primary: #0D0E11;
+  --accent-warm: #D49B6A;
+  --accent-recovery: #8E8CD8;
+  --accent-danger: #D16D6A;
+
+  --accent-surface-tint: #202E29;
+  --recovery-surface-tint: #262436;
+  --rest-surface-tint: #1D2128;
+
+  --backdrop-gradient:
+    radial-gradient(ellipse 60% 42% at 84% -8%, color-mix(in oklab, var(--accent-primary) 7%, transparent), transparent),
+    radial-gradient(ellipse 50% 40% at 12% 108%, color-mix(in oklab, var(--accent-recovery) 5%, transparent), transparent);
+
+  /* Derived semantic colors via color-mix in oklab (safe gamut, no oklch neutral bug) */
+  --accent-soft: color-mix(in oklab, var(--accent-primary) 15%, transparent);
+  --accent-border: color-mix(in oklab, var(--accent-primary) 42%, transparent);
+  --accent-hover: color-mix(in oklab, var(--accent-primary) 88%, var(--text-primary));
+  --accent-text: var(--accent-primary);
+
+  --warm-soft: color-mix(in oklab, var(--accent-warm) 10%, transparent);
+  --warm-border: color-mix(in oklab, var(--accent-warm) 40%, transparent);
+  --warm-text: var(--accent-warm);
+
+  --recovery-soft: color-mix(in oklab, var(--accent-recovery) 14%, transparent);
+  --recovery-border: color-mix(in oklab, var(--accent-recovery) 40%, transparent);
+  --recovery-text: var(--accent-recovery);
+
+  --danger-soft: color-mix(in oklab, var(--accent-danger) 12%, transparent);
+  --danger-border: color-mix(in oklab, var(--accent-danger) 40%, transparent);
+  --danger-text: var(--accent-danger);
+
+  --neutral-soft: color-mix(in oklab, var(--text-secondary) 10%, transparent);
+  --neutral-border: var(--border-hover);
+
+  /* Restrained editorial shadows (no neon glows, no heavy drops) */
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.02);
+  --shadow-popover: 0 16px 40px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--border-hover);
+  --shadow-dialog: 0 24px 64px -16px rgba(0, 0, 0, 0.72), 0 0 0 1px var(--border-hover);
+  --backdrop-scrim: rgba(6, 7, 10, 0.68);
+  --sheen-color: rgba(255, 255, 255, 0.28);
+
+  /* Native browser UI adaptation */
+  --scrollbar-thumb: color-mix(in oklab, var(--text-secondary) 38%, transparent);
+  --scrollbar-track: transparent;
+  accent-color: var(--accent-primary);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+/* ==================== PRESET 2: WARM PAPER & INK (EDITORIAL LIGHT) ==================== */
+:root[data-theme="warm-paper"] {
+  color-scheme: light;
+
+  --bg-canvas: #F6F5F1;
+  --bg-sidebar: rgba(242, 240, 234, 0.90);
+  --surface-card: rgba(255, 255, 255, 0.94);
+  --surface-elevated: #ECEAE3;
+  --surface-inset: #F1EFE9;
+  --surface-hover: rgba(24, 25, 28, 0.045);
+
+  --border-subtle: rgba(24, 25, 28, 0.08);
+  --border-hover: rgba(24, 25, 28, 0.16);
+  --border-input: rgba(24, 25, 28, 0.22);
+  --track-neutral: #DCD9CF;
+
+  --text-primary: #18191C;
+  --text-secondary: #565A66;
+  --text-muted: #7C818E;
+
+  --accent-primary: #2E6F52;
+  --accent-on-primary: #FFFFFF;
+  --accent-warm: #895022;
+  --accent-recovery: #5E4A99;
+  --accent-danger: #B33F3C;
+
+  --accent-surface-tint: rgba(46, 111, 82, 0.10);
+  --recovery-surface-tint: rgba(94, 74, 153, 0.09);
+  --rest-surface-tint: rgba(86, 90, 102, 0.08);
+
+  --surface-blur: 8px;
+  --backdrop-gradient:
+    radial-gradient(ellipse 65% 45% at 85% -10%, color-mix(in oklab, var(--accent-primary) 6%, transparent), transparent),
+    radial-gradient(ellipse 50% 42% at 10% 108%, color-mix(in oklab, var(--accent-warm) 5%, transparent), transparent);
+
+  --accent-soft: color-mix(in oklab, var(--accent-primary) 11%, transparent);
+  --accent-border: color-mix(in oklab, var(--accent-primary) 34%, transparent);
+  --accent-hover: color-mix(in oklab, var(--accent-primary) 86%, var(--text-primary));
+  --warm-soft: color-mix(in oklab, var(--accent-warm) 9%, transparent);
+  --warm-border: color-mix(in oklab, var(--accent-warm) 32%, transparent);
+  --recovery-soft: color-mix(in oklab, var(--accent-recovery) 10%, transparent);
+  --recovery-border: color-mix(in oklab, var(--accent-recovery) 30%, transparent);
+  --danger-soft: color-mix(in oklab, var(--accent-danger) 10%, transparent);
+  --danger-border: color-mix(in oklab, var(--accent-danger) 32%, transparent);
+
+  --shadow-card: 0 1px 2px rgba(24, 25, 28, 0.04);
+  --shadow-popover: 0 14px 36px -12px rgba(24, 25, 28, 0.18), 0 0 0 1px var(--border-hover);
+  --shadow-dialog: 0 24px 60px -16px rgba(24, 25, 28, 0.22), 0 0 0 1px var(--border-hover);
+  --backdrop-scrim: rgba(24, 25, 28, 0.36);
+  --sheen-color: rgba(255, 255, 255, 0.55);
+  --scrollbar-thumb: color-mix(in oklab, var(--text-secondary) 32%, transparent);
+}
+
+/* ==================== PRESET 3: NORDIC FOREST ==================== */
+:root[data-theme="nordic-forest"] {
+  color-scheme: dark;
+
+  --bg-canvas: #0E1412;
+  --bg-sidebar: rgba(15, 23, 20, 0.80);
+  --surface-card: rgba(21, 30, 26, 0.78);
+  --surface-elevated: #1D2B25;
+  --surface-inset: #0F1815;
+  --surface-hover: rgba(215, 240, 224, 0.05);
+
+  --border-subtle: rgba(220, 242, 228, 0.08);
+  --border-hover: rgba(220, 242, 228, 0.15);
+  --border-input: rgba(220, 242, 228, 0.22);
+  --track-neutral: #273730;
+
+  --text-primary: #ECF1ED;
+  --text-secondary: #8FA398;
+  --text-muted: #5A6E63;
+
+  --accent-primary: #7FB08E;
+  --accent-on-primary: #0B1410;
+  --accent-warm: #C99E67;
+  --accent-recovery: #A6A0DE;
+  --accent-danger: #D67672;
+
+  --accent-surface-tint: rgba(127, 176, 142, 0.14);
+  --recovery-surface-tint: rgba(166, 160, 222, 0.12);
+  --rest-surface-tint: rgba(143, 163, 152, 0.10);
+
+  --surface-blur: 16px;
+  --backdrop-gradient:
+    radial-gradient(ellipse 68% 48% at 80% -6%, rgba(115, 165, 128, 0.15), transparent 72%),
+    radial-gradient(ellipse 58% 44% at 14% 96%, rgba(44, 84, 66, 0.20), transparent 70%),
+    radial-gradient(ellipse 40% 35% at 50% 45%, rgba(166, 160, 222, 0.04), transparent);
+}
+
+/* ==================== PRESET 4: DEEP SPACE ==================== */
+:root[data-theme="deep-space"] {
+  color-scheme: dark;
+
+  --bg-canvas: #090B12;
+  --bg-sidebar: rgba(12, 15, 26, 0.80);
+  --surface-card: rgba(17, 20, 32, 0.78);
+  --surface-elevated: #1A1F33;
+  --surface-inset: #0D101B;
+  --surface-hover: rgba(205, 218, 255, 0.05);
+
+  --border-subtle: rgba(210, 222, 255, 0.08);
+  --border-hover: rgba(210, 222, 255, 0.16);
+  --border-input: rgba(210, 222, 255, 0.23);
+  --track-neutral: #252B42;
+
+  --text-primary: #ECEFF8;
+  --text-secondary: #8A93AF;
+  --text-muted: #565F7A;
+
+  --accent-primary: #8BA4E8;
+  --accent-on-primary: #090C18;
+  --accent-warm: #D8A47F;
+  --accent-recovery: #ACA5EE;
+  --accent-danger: #DA7780;
+
+  --accent-surface-tint: rgba(139, 164, 232, 0.14);
+  --recovery-surface-tint: rgba(172, 165, 238, 0.13);
+  --rest-surface-tint: rgba(138, 147, 175, 0.10);
+
+  --surface-blur: 16px;
+  --backdrop-gradient:
+    radial-gradient(ellipse 66% 48% at 78% -4%, rgba(123, 147, 219, 0.17), transparent 72%),
+    radial-gradient(ellipse 52% 44% at 10% 94%, rgba(88, 72, 168, 0.16), transparent 72%),
+    radial-gradient(ellipse 35% 30% at 48% 58%, rgba(216, 164, 127, 0.04), transparent);
+}
+
+/* ==================== PRESET 5: MIDNIGHT OCEAN ==================== */
+:root[data-theme="midnight-ocean"] {
+  color-scheme: dark;
+
+  --bg-canvas: #0A1217;
+  --bg-sidebar: rgba(11, 21, 27, 0.80);
+  --surface-card: rgba(15, 26, 33, 0.78);
+  --surface-elevated: #182C37;
+  --surface-inset: #0C171E;
+  --surface-hover: rgba(186, 232, 240, 0.05);
+
+  --border-subtle: rgba(190, 232, 242, 0.08);
+  --border-hover: rgba(190, 232, 242, 0.15);
+  --border-input: rgba(190, 232, 242, 0.22);
+  --track-neutral: #223844;
+
+  --text-primary: #EAF3F5;
+  --text-secondary: #839FA8;
+  --text-muted: #506972;
+
+  --accent-primary: #5FA8B5;
+  --accent-on-primary: #071317;
+  --accent-warm: #D4A373;
+  --accent-recovery: #A4A7DF;
+  --accent-danger: #D87575;
+
+  --accent-surface-tint: rgba(95, 168, 181, 0.15);
+  --recovery-surface-tint: rgba(164, 167, 223, 0.12);
+  --rest-surface-tint: rgba(131, 159, 168, 0.10);
+
+  --surface-blur: 16px;
+  --backdrop-gradient:
+    radial-gradient(ellipse 70% 48% at 84% -6%, rgba(91, 164, 164, 0.17), transparent 72%),
+    radial-gradient(ellipse 58% 45% at 12% 100%, rgba(28, 86, 108, 0.20), transparent 72%),
+    radial-gradient(ellipse 38% 28% at 45% 42%, rgba(164, 167, 223, 0.04), transparent);
+}
+
+/* ==================== PRESET 6: KYOTO ZEN ==================== */
+:root[data-theme="kyoto-zen"] {
+  color-scheme: dark;
+
+  --bg-canvas: #131110;
+  --bg-sidebar: rgba(23, 20, 19, 0.82);
+  --surface-card: rgba(28, 25, 24, 0.80);
+  --surface-elevated: #2A2524;
+  --surface-inset: #181514;
+  --surface-hover: rgba(244, 226, 220, 0.05);
+
+  --border-subtle: rgba(245, 228, 222, 0.08);
+  --border-hover: rgba(245, 228, 222, 0.15);
+  --border-input: rgba(245, 228, 222, 0.22);
+  --track-neutral: #3A3230;
+
+  --text-primary: #F3EEEA;
+  --text-secondary: #A19591;
+  --text-muted: #6C605C;
+
+  --accent-primary: #C87D73;
+  --accent-on-primary: #170C0B;
+  --accent-warm: #D9A17F;
+  --accent-recovery: #BDA3D9;
+  --accent-danger: #DF746F;
+
+  --accent-surface-tint: rgba(200, 125, 115, 0.15);
+  --recovery-surface-tint: rgba(189, 163, 217, 0.12);
+  --rest-surface-tint: rgba(161, 149, 145, 0.10);
+
+  --surface-blur: 16px;
+  --backdrop-gradient:
+    radial-gradient(ellipse 68% 48% at 82% -6%, rgba(201, 122, 126, 0.15), transparent 72%),
+    radial-gradient(ellipse 56% 42% at 14% 96%, rgba(154, 102, 74, 0.14), transparent 72%),
+    radial-gradient(ellipse 40% 30% at 50% 48%, rgba(189, 163, 217, 0.04), transparent);
+}
+
+/* ==================== CUSTOM MINERAL ACCENT OVERRIDES ==================== */
+:root[data-accent="sage"] {
+  --accent-primary: #6BA887;
+  --accent-on-primary: #0D0E11;
+}
+:root[data-accent="teal"] {
+  --accent-primary: #5FA8B5;
+  --accent-on-primary: #071317;
+}
+:root[data-accent="stellar"] {
+  --accent-primary: #8BA4E8;
+  --accent-on-primary: #090C18;
+}
+:root[data-accent="terracotta"] {
+  --accent-primary: #D49B6A;
+  --accent-on-primary: #1B1007;
+}
+:root[data-accent="sakura"] {
+  --accent-primary: #C87D73;
+  --accent-on-primary: #170C0B;
+}
+:root[data-accent="lavender"] {
+  --accent-primary: #A6A0DE;
+  --accent-on-primary: #100E24;
+}
+
+/* WCAG AA high-contrast overrides for light Warm Paper theme */
+:root[data-theme="warm-paper"][data-accent="sage"] {
+  --accent-primary: #2E6F52;
+  --accent-on-primary: #FFFFFF;
+}
+:root[data-theme="warm-paper"][data-accent="teal"] {
+  --accent-primary: #256B77;
+  --accent-on-primary: #FFFFFF;
+}
+:root[data-theme="warm-paper"][data-accent="stellar"] {
+  --accent-primary: #3D56A3;
+  --accent-on-primary: #FFFFFF;
+}
+:root[data-theme="warm-paper"][data-accent="terracotta"] {
+  --accent-primary: #8D511F;
+  --accent-on-primary: #FFFFFF;
+}
+:root[data-theme="warm-paper"][data-accent="sakura"] {
+  --accent-primary: #99463F;
+  --accent-on-primary: #FFFFFF;
+}
+:root[data-theme="warm-paper"][data-accent="lavender"] {
+  --accent-primary: #5B4894;
+  --accent-on-primary: #FFFFFF;
+}
+
+/* Recompute derived soft/border tints whenever accent override is active */
+:root[data-accent]:not([data-accent="default"]) {
+  --accent-surface-tint: color-mix(in oklab, var(--accent-primary) 15%, transparent);
+  --accent-soft: color-mix(in oklab, var(--accent-primary) 15%, transparent);
+  --accent-border: color-mix(in oklab, var(--accent-primary) 42%, transparent);
+  --accent-hover: color-mix(in oklab, var(--accent-primary) 88%, var(--text-primary));
+  --accent-text: var(--accent-primary);
+}
+:root[data-theme="warm-paper"][data-accent]:not([data-accent="default"]) {
+  --accent-surface-tint: color-mix(in oklab, var(--accent-primary) 11%, transparent);
+  --accent-soft: color-mix(in oklab, var(--accent-primary) 11%, transparent);
+  --accent-border: color-mix(in oklab, var(--accent-primary) 34%, transparent);
+}
+
+/* Density Presets */
+:root[data-density="compact"] {
+  --card-pad-y: 16px;
+  --card-pad-x: 16px;
+  --main-pad-y: 24px;
+  --main-pad-x: 24px;
+  --gap-section: 16px;
+  --gap-card: 12px;
+}
+
+:root[data-density="spacious"] {
+  --card-pad-y: 28px;
+  --card-pad-x: 28px;
+  --main-pad-y: 36px;
+  --main-pad-x: 40px;
+  --gap-section: 28px;
+  --gap-card: 20px;
+}
+
+/* Radius Presets */
+:root[data-radius="sharp"] {
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-pill: 8px;
+}
+
+:root[data-radius="round"] {
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+}
+
+/* Font Scale Presets */
+:root[data-font-scale="sm"] body {
+  font-size: 12px;
+}
+:root[data-font-scale="lg"] body {
+  font-size: 14.5px;
+}
+
+/* Atmospheric backdrop off */
+:root[data-ambient="0"] {
+  --backdrop-gradient: none;
+  --surface-blur: 0px;
+}
+
+/* Atmospheric backdrop off */
+:root[data-ambient="0"] {
+  --backdrop-gradient: none;
+  --surface-blur: 0px;
+}
+
+/* ==================== LIQUID GLASS MODE ==================== */
+:root[data-glass="liquid"] {
+  --glass-blur: 24px;
+  --glass-saturate: 175%;
+  --glass-card-bg: color-mix(in oklab, var(--surface-card) 58%, transparent);
+  --glass-sidebar-bg: color-mix(in oklab, var(--bg-sidebar) 54%, transparent);
+  --glass-inset-bg: color-mix(in oklab, var(--surface-inset) 52%, transparent);
+  --glass-btn-bg: rgba(255, 255, 255, 0.085);
+  --glass-btn-hover: rgba(255, 255, 255, 0.145);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-border-strong: rgba(255, 255, 255, 0.28);
+  --glass-specular-top: rgba(255, 255, 255, 0.22);
+  --glass-specular-bottom: rgba(255, 255, 255, 0.04);
+  --glass-shadow: 0 12px 36px -14px rgba(0, 0, 0, 0.48);
+  --glass-btn-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.40);
+  --glass-veil-tint: color-mix(in oklab, var(--bg-canvas) var(--wallpaper-dim), transparent);
+}
+
+:root[data-theme="warm-paper"][data-glass="liquid"] {
+  --glass-blur: 24px;
+  --glass-saturate: 165%;
+  --glass-card-bg: rgba(255, 255, 255, 0.64);
+  --glass-sidebar-bg: rgba(246, 244, 238, 0.62);
+  --glass-inset-bg: rgba(241, 239, 233, 0.56);
+  --glass-btn-bg: rgba(255, 255, 255, 0.55);
+  --glass-btn-hover: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.68);
+  --glass-border-strong: rgba(24, 25, 28, 0.18);
+  --glass-specular-top: rgba(255, 255, 255, 0.88);
+  --glass-specular-bottom: rgba(24, 25, 28, 0.06);
+  --glass-shadow: 0 10px 30px -14px rgba(24, 25, 28, 0.16);
+  --glass-btn-shadow: 0 4px 12px -6px rgba(24, 25, 28, 0.12);
+}
+
+/* Mineral accent swatch colors (used in popover & settings) */
+.swatch[data-accent-opt="sage"] { background: #6BA887; }
+.swatch[data-accent-opt="teal"] { background: #5FA8B5; }
+.swatch[data-accent-opt="stellar"] { background: #8BA4E8; }
+.swatch[data-accent-opt="terracotta"] { background: #D49B6A; }
+.swatch[data-accent-opt="sakura"] { background: #C87D73; }
+.swatch[data-accent-opt="lavender"] { background: #A6A0DE; }
+
+/* Theme preset 5-bar swatch strip colors (Figma UI Kit [702..749]) */
+[data-theme-opt="warm-obsidian"] {
+  --p-canvas: #0D0E11;
+  --p-card: #17191F;
+  --p-primary: #6BA887;
+  --p-warm: #D49B6A;
+  --p-recovery: #8E8CD8;
+}
+[data-theme-opt="warm-paper"] {
+  --p-canvas: #F6F5F1;
+  --p-card: #FFFFFF;
+  --p-primary: #3B7A57;
+  --p-warm: #895022;
+  --p-recovery: #6551A1;
+}
+[data-theme-opt="nordic-forest"] {
+  --p-canvas: #0E1412;
+  --p-card: #151E1A;
+  --p-primary: #7FB08E;
+  --p-warm: #C99E67;
+  --p-recovery: #A6A0DE;
+}
+[data-theme-opt="deep-space"] {
+  --p-canvas: #090B12;
+  --p-card: #111420;
+  --p-primary: #8BA4E8;
+  --p-warm: #D8A47F;
+  --p-recovery: #ACA5EE;
+}
+[data-theme-opt="midnight-ocean"] {
+  --p-canvas: #0A1217;
+  --p-card: #0F1A21;
+  --p-primary: #5FA8B5;
+  --p-warm: #D4A373;
+  --p-recovery: #A4A7DF;
+}
+[data-theme-opt="kyoto-zen"] {
+  --p-canvas: #131110;
+  --p-card: #1C1918;
+  --p-primary: #C87D73;
+  --p-warm: #D9A17F;
+  --p-recovery: #BDA3D9;
+}
+
+/* Forced Colors / Windows High Contrast Mode fallback */
+@media (forced-colors: active) {
+  :root {
+    --bg-canvas: Canvas;
+    --bg-sidebar: Canvas;
+    --surface-card: Canvas;
+    --surface-elevated: ButtonFace;
+    --surface-inset: Canvas;
+    --border-subtle: CanvasText;
+    --border-hover: Highlight;
+    --border-input: CanvasText;
+    --text-primary: CanvasText;
+    --text-secondary: GrayText;
+    --text-muted: GrayText;
+    --accent-primary: Highlight;
+    --accent-on-primary: HighlightText;
+    --accent-warm: Highlight;
+    --accent-recovery: Highlight;
+    --accent-danger: CanvasText;
+    --backdrop-gradient: none;
+  }
+}

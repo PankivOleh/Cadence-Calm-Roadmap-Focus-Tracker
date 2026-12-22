@@ -1,0 +1,38 @@
+# Python & virtual environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Build artifacts & compiled executables
+build/
+dist/
+*.spec
+*.exe
+
+# Local user data, databases, wallpapers & backups (never commit customization)
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+*.bak
+wallpapers/
+*backup*.json
+roadmap_progress_*.md
+my_roadmap_template.md
+
+# Temporary design references & local tooling
+_figma_refs/
+_figma_ref/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

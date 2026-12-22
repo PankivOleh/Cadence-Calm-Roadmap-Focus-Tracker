@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="warm-obsidian" data-glass="standard">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Cadence — Трекер навчання та дорожньої карти</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Custom Background Wallpaper Layer (theme-harmonized veil) -->
+  <div id="app-wallpaper-layer" class="app-wallpaper-layer" aria-hidden="true">
+    <div class="wallpaper-img" id="wallpaper-img"></div>
+    <div class="wallpaper-veil"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Persistent 240px Sidebar -->
+    <aside class="sidebar" aria-label="Головна навігація">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none">
+              <path d="M2.5 14.5L7.5 9.5H12L17.5 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="2.5" cy="14.5" r="1.8" fill="currentColor"/>
+              <circle cx="17.5" cy="4" r="1.8" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <div class="brand-title">Cadence</div>
+            <div class="brand-sub" id="brand-active-roadmap">Python Backend / FastAPI → ML</div>
+          </div>
+        </div>
+
+        <div class="roadmap-switch-box">
+          <div class="nav-label">Активна карта</div>
+          <div class="roadmap-switch-row">
+            <select id="roadmap-switcher" class="input input-sm select roadmap-select" aria-label="Вибрати дорожню карту"></select>
+            <button type="button" class="icon-btn roadmap-import-mini" id="btn-sidebar-import-roadmap" title="Імпортувати власну дорожню карту" aria-label="Імпортувати дорожню карту">+</button>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="Розділи">
+          <div class="nav-label">Робочий простір</div>
+          <button type="button" class="nav-item active" data-view="today" aria-current="page">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <span>Сьогодні</span>
+            <span class="nav-active-dot" aria-hidden="true"></span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="roadmap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 17l5-5h6l5-6"/>
+              <circle cx="3" cy="17" r="1.8"/>
+              <circle cx="19" cy="6" r="1.8"/>
+              <path d="M10 17h11M10 21h7" opacity="0.55"/>
+            </svg>
+            <span>Дорожня карта</span>
+            <span class="nav-active-dot" aria-hidden="true"></span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="rhythm">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="17" rx="3"/>
+              <path d="M8 2v4M16 2v4M3 9h18"/>
+              <path d="M8.5 14.8l2.2 2.2 4.8-4.5"/>
+            </svg>
+            <span>Ритм і Перемоги</span>
+            <span class="nav-active-dot" aria-hidden="true"></span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer-stack">
+        <section class="rhythm-legend" aria-label="Розклад тижня">
+          <div class="legend-title">Мій ритм</div>
+          <div id="sidebar-rhythm-rows" class="legend-rows">
+            <div class="legend-row">
+              <span class="dot dot-accent"></span>
+              <span>Вт–Пт · мін. 20 хв</span>
+            </div>
+            <div class="legend-row">
+              <span class="dot dot-recovery"></span>
+              <span>Пн · відновлення</span>
+            </div>
+            <div class="legend-row">
+              <span class="dot dot-neutral"></span>
+              <span>Сб–Нд · зміни 14 год</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="sidebar-actions">
+          <button type="button" class="sidebar-btn" id="btn-toggle-music">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"/>
+              <circle cx="6" cy="18" r="3"/>
+              <circle cx="18" cy="16" r="3"/>
+            </svg>
+            <span>Музика для фокусу</span>
+            <span class="soundwave sidebar-wave" id="sidebar-music-wave" aria-hidden="true">
+              <svg viewBox="0 0 32 16" fill="none">
+                <defs><clipPath id="clip-sb-wave"><rect x="0" y="0" width="32" height="16"/></clipPath></defs>
+                <g clip-path="url(#clip-sb-wave)">
+                  <path class="wave-line wave-back" d="M -32 8 Q -24 2 -16 8 T 0 8 T 16 8 T 32 8 T 48 8 T 64 8"/>
+                  <path class="wave-line wave-front" d="M -32 8 Q -24 1 -16 8 T 0 8 T 16 8 T 32 8 T 48 8 T 64 8"/>
+                </g>
+              </svg>
+            </span>
+          </button>
+
+          <button type="button" class="sidebar-btn sidebar-btn-theme" id="btn-theme-popover" popovertarget="theme-popover" aria-controls="theme-popover">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="13.5" cy="6.5" r=".6" fill="currentColor"/>
+              <circle cx="17.5" cy="10.5" r=".6" fill="currentColor"/>
+              <circle cx="8.5" cy="7.5" r=".6" fill="currentColor"/>
+              <circle cx="6.5" cy="12.5" r=".6" fill="currentColor"/>
+              <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+            </svg>
+            <span>Тема та атмосфера</span>
+            <span class="active-palette-dots" aria-hidden="true">
+              <span class="palette-dot palette-dot-primary"></span>
+              <span class="palette-dot palette-dot-warm"></span>
+            </span>
+          </button>
+
+          <button type="button" class="sidebar-btn" id="btn-open-settings">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 6h16M4 12h16M4 18h16"/>
+              <circle cx="9" cy="6" r="2" fill="var(--bg-canvas)"/>
+              <circle cx="15" cy="12" r="2" fill="var(--bg-canvas)"/>
+              <circle cx="10" cy="18" r="2" fill="var(--bg-canvas)"/>
+            </svg>
+            <span>Бекап і Налаштування</span>
+          </button>
+        </div>
+
+        <div class="sidebar-footer">
+          <span class="storage-dot" aria-hidden="true"></span>
+          <span>SQLite локально · офлайн</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main" id="main-scroll">
+      <!-- ==================== VIEW: TODAY ==================== -->
+      <section id="view-today" class="view active" aria-labelledby="today-heading">
+        <header class="page-header">
+          <div>
+            <div class="eyebrow" id="today-date">Сьогодні</div>
+            <h1 class="page-title" id="today-heading">Сьогодні</h1>
+          </div>
+          <div class="header-pills">
+            <span class="pill pill-accent" id="pill-day-role">Навчальний день</span>
+            <span class="pill pill-slate tabular" id="pill-today-min">Сьогодні: 0 хв</span>
+            <span class="pill pill-success tabular" id="pill-streak">Серія: 0 дн.</span>
+          </div>
+        </header>
+
+        <!-- Conditional Banners -->
+        <div class="banner banner-amber hidden" id="banner-nmt" role="status">
+          <div class="banner-body">
+            <div class="banner-title" id="nmt-title">Правило «Ніколи не пропускати двічі»</div>
+            <div class="banner-text" id="nmt-message"></div>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-nmt-start">Запустити 20 хв</button>
+        </div>
+
+        <div class="banner banner-slate hidden" id="banner-rest" role="status">
+          <div class="banner-body">
+            <div class="banner-title" id="banner-rest-title">Сьогодні робоча зміна (14 годин) — 0 хвилин коду</div>
+            <div class="banner-text" id="banner-rest-text">
+              Субота і неділя захищені як «Робота / Відпочинок». Серія не ламається і повідомлень про пропуск немає.
+            </div>
+          </div>
+          <button type="button" class="btn btn-ghost" id="btn-toggle-rest-timer">Показати таймер</button>
+        </div>
+
+        <div class="banner banner-purple hidden" id="banner-recovery" role="status">
+          <div class="banner-body">
+            <div class="banner-title" id="banner-recovery-title">Понеділок — день відновлення після змін</div>
+            <div class="banner-text" id="banner-recovery-text">
+              За замовчуванням вихідний від коду (серія залишається цілою). Якщо є ресурс — доступне легке повторення до 20 хв.
+            </div>
+          </div>
+        </div>
+
+        <!-- Bento Grid -->
+        <div class="today-bento">
+          <!-- Left: Focus Timer -->
+          <section class="card timer-card" id="timer-card" aria-labelledby="timer-heading">
+            <div class="card-head">
+              <div>
+                <div class="eyebrow">Фокус-сесія</div>
+                <h2 class="card-title" id="timer-heading">Таймер фокусу</h2>
+              </div>
+              <span class="pill pill-accent" id="timer-phase-pill">Фокус</span>
+            </div>
+
+            <div class="segmented" id="timer-presets" role="group" aria-label="Режим таймера"></div>
+
+            <div class="ring-stage">
+              <div class="ring-wrap">
+                <svg class="ring-svg" viewBox="0 0 232 232" aria-hidden="true">
+                  <g id="ring-ticks" class="ring-ticks"></g>
+                  <circle class="ring-track" cx="116" cy="116" r="102"/>
+                  <circle class="ring-progress" id="ring-progress" cx="116" cy="116" r="102"/>
+                  <circle class="ring-tip" id="ring-tip" cx="218" cy="116" r="4"/>
+                </svg>
+                <div class="ring-center">
+                  <div class="ring-time tabular" id="timer-clock">20:00</div>
+                  <div class="ring-sub" id="timer-sub">ФОКУС · 20 ХВ</div>
+                </div>
+              </div>
+            </div>
+
+            <p class="timer-desc" id="timer-desc"></p>
+
+            <div class="timer-controls">
+              <button type="button" class="btn btn-ghost" id="btn-timer-reset">Скинути</button>
+              <button type="button" class="btn btn-primary btn-cta" id="btn-timer-toggle">Старт фокусу</button>
+              <button type="button" class="btn btn-ghost" id="btn-timer-finish" disabled>Завершити</button>
+            </div>
+
+            <div class="field-group timer-topic-group">
+              <label for="timer-topic-select" class="field-label">Тема дорожньої карти (необов’язково)</label>
+              <select id="timer-topic-select" class="input select"></select>
+            </div>
+          </section>
+
+          <!-- Right column stack -->
+          <div class="today-side">
+            <!-- First Step Card -->
+            <section class="card card-accent-left" aria-labelledby="first-step-heading">
+              <div class="card-head">
+                <div>
+                  <div class="eyebrow">Легкий старт</div>
+                  <h2 class="card-title" id="first-step-heading">Перший крок на сьогодні</h2>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-edit-step">Змінити</button>
+              </div>
+              <p class="first-step-text" id="first-step-display"></p>
+              <div class="first-step-edit hidden" id="first-step-edit-wrap">
+                <input type="text" id="first-step-input" class="input" placeholder="Напр.: відкрити main.py і дописати GET /products">
+                <div class="inline-actions">
+                  <button type="button" class="btn btn-ghost btn-sm" id="btn-cancel-step">Скасувати</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-save-step">Зберегти</button>
+                </div>
+              </div>
+              <p class="hint">Зупиняйся посеред задачі і лишай 1 рядок — наступний старт займе 10 секунд.</p>
+            </section>
+
+            <!-- Progress Card -->
+            <section class="card" aria-labelledby="progress-heading">
+              <div class="card-head">
+                <div>
+                  <div class="eyebrow">Дорожня карта</div>
+                  <h2 class="card-title" id="progress-heading">Прогрес підготовки</h2>
+                </div>
+              </div>
+
+              <div class="progress-block">
+                <div class="progress-meta-row">
+                  <span class="progress-label">Min. Job Ready · Етапи 0–3</span>
+                  <span class="progress-pct tabular" id="jr-pct">0%</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill fill-accent" id="jr-bar" style="width: 0%"></div>
+                </div>
+                <div class="progress-caption tabular" id="jr-meta">0 / 0 тем</div>
+              </div>
+
+              <div class="hairline"></div>
+
+              <div class="progress-block">
+                <div class="progress-meta-row">
+                  <span class="progress-label">Уся карта · Етапи 0–6</span>
+                  <span class="progress-pct tabular" id="ov-pct">0%</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill fill-accent" id="ov-bar" style="width: 0%"></div>
+                </div>
+                <div class="progress-caption tabular" id="ov-meta">0 / 0 тем</div>
+              </div>
+            </section>
+
+            <!-- Mini Week Strip -->
+            <section class="card" aria-labelledby="mini-week-heading">
+              <div class="card-head">
+                <div>
+                  <div class="eyebrow">Ритм тижня</div>
+                  <h2 class="card-title" id="mini-week-heading">Поточний тиждень (Пн–Нд)</h2>
+                </div>
+                <span class="pill pill-slate tabular" id="mini-week-summary">0 / 4</span>
+              </div>
+              <div class="mini-week-grid" id="mini-week-grid"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: ROADMAP ==================== -->
+      <section id="view-roadmap" class="view" aria-labelledby="roadmap-heading">
+        <header class="page-header">
+          <div>
+            <div class="eyebrow">Навчальний план · Етапи 0–6</div>
+            <h1 class="page-title" id="roadmap-heading">Дорожня карта</h1>
+          </div>
+          <div class="header-actions">
+            <div class="segmented roadmap-view-toggle" id="roadmap-view-toggle" role="group" aria-label="Режим відображення карти">
+              <button type="button" class="seg-btn active" data-roadmap-mode="list">Список</button>
+              <button type="button" class="seg-btn" data-roadmap-mode="map">Карта</button>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-open-import-roadmap">Імпорт карти</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-all-stages" aria-expanded="false">
+              Розгорнути всі
+            </button>
+            <button type="button" class="btn btn-primary" id="btn-add-topic">+ Додати тему</button>
+          </div>
+        </header>
+
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg class="icon search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="M20 20l-3.5-3.5"/>
+            </svg>
+            <input type="search" id="roadmap-search" class="input search-input" placeholder="Пошук по темах, нотатках або етапах...">
+          </div>
+          <div class="chip-row" id="roadmap-filters" role="group" aria-label="Фільтри тем">
+            <button type="button" class="chip active" data-filter="all">Усі</button>
+            <button type="button" class="chip" data-filter="job_ready">Min. Job Ready</button>
+            <button type="button" class="chip" data-filter="mini">Мініпроєкти</button>
+            <button type="button" class="chip" data-filter="in_progress">В процесі</button>
+            <button type="button" class="chip" data-filter="not_started">Не почато</button>
+          </div>
+        </div>
+
+        <div class="roadmap-split">
+          <div class="roadmap-left-col">
+            <section class="accordion" id="roadmap-accordion" aria-label="Етапи дорожньої карти"></section>
+            <section class="roadmap-visual-map hidden" id="roadmap-visual-map" aria-label="Візуальна дорожня карта"></section>
+          </div>
+
+          <aside class="card detail-drawer" id="detail-drawer" aria-label="Деталі теми">
+            <div class="eyebrow" id="detail-stage">Обери тему зліва</div>
+            <h2 class="detail-title" id="detail-title">Деталі та нотатки</h2>
+            <div class="detail-tags" id="detail-tags"></div>
+
+            <div class="field-group">
+              <span class="field-label">Статус теми</span>
+              <div class="status-pills" id="detail-status-pills" role="group" aria-label="Статус теми"></div>
+            </div>
+
+            <div class="field-group flex-grow">
+              <div class="label-row">
+                <label for="detail-notes" class="field-label">Мої нотатки</label>
+                <span class="save-indicator" id="detail-save-state"></span>
+              </div>
+              <textarea id="detail-notes" class="input textarea notes-area" placeholder="Короткий конспект, команди, приклади коду або питання на наступну сесію..."></textarea>
+            </div>
+
+            <div class="field-group">
+              <label for="detail-links" class="field-label">Посилання (по одному URL на рядок)</label>
+              <textarea id="detail-links" class="input textarea links-area" rows="3" placeholder="https://fastapi.tiangolo.com/tutorial/"></textarea>
+              <div class="link-chips" id="detail-link-chips"></div>
+            </div>
+
+            <div class="detail-actions">
+              <button type="button" class="btn btn-primary" id="btn-detail-focus">Почати фокус по цій темі</button>
+              <button type="button" class="btn btn-secondary" id="btn-detail-first-step">Зробити першим кроком</button>
+              <button type="button" class="btn btn-danger-soft hidden" id="btn-detail-delete">Видалити власну тему</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: RHYTHM ==================== -->
+      <section id="view-rhythm" class="view" aria-labelledby="rhythm-heading">
+        <header class="page-header">
+          <div>
+            <div class="eyebrow">Стабільність без вигорання</div>
+            <h1 class="page-title" id="rhythm-heading">Ритм і Перемоги</h1>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-add-win">+ Додати перемогу</button>
+        </header>
+
+        <div class="kpi-grid">
+          <div class="card kpi-card">
+            <div class="eyebrow">Поточна серія</div>
+            <div class="kpi-value tabular" id="kpi-current">0 дн.</div>
+            <div class="hint" id="kpi-current-hint">Навчальні дні Вт–Пт</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="eyebrow">Найкраща серія</div>
+            <div class="kpi-value tabular" id="kpi-best">0 дн.</div>
+            <div class="hint" id="kpi-best-hint">Сб–Пн серію не ламають</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="eyebrow">Цей тиждень</div>
+            <div class="kpi-value tabular" id="kpi-week">0 / 4</div>
+            <div class="hint" id="kpi-week-hint">Виконано (мін. 20 хв)</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="eyebrow">Маленьких перемог</div>
+            <div class="kpi-value tabular" id="kpi-wins">0</div>
+            <div class="hint">Фокус на зробленому</div>
+          </div>
+        </div>
+
+        <section class="card" aria-labelledby="week-strip-heading">
+          <div class="card-head">
+            <div>
+              <div class="eyebrow">Тижневий ритм</div>
+              <h2 class="card-title" id="week-strip-heading">Тижнева сітка (Пн–Нд)</h2>
+            </div>
+            <div class="week-nav">
+              <button type="button" class="icon-btn" id="btn-week-prev" aria-label="Попередній тиждень">‹</button>
+              <span class="week-range tabular" id="week-range-label"></span>
+              <button type="button" class="icon-btn" id="btn-week-next" aria-label="Наступний тиждень">›</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-week-today">Цей тиждень</button>
+            </div>
+          </div>
+          <div class="week-grid" id="week-grid"></div>
+          <p class="hint legend-footnote" id="rhythm-legend-footnote">
+            Пн — відновлення (опц. ≤20 хв) · Вт–Пт — навчальні дні (мін. 20 хв, ціль 45–60 хв) · Сб–Нд — робочі зміни 14 год (0 хв, серія захищена). Натисни на день для фільтрації журналу.
+          </p>
+        </section>
+
+        <section class="card wins-card" aria-labelledby="wins-heading">
+          <div class="card-head">
+            <div>
+              <div class="eyebrow">Мікрозавдання</div>
+              <h2 class="card-title" id="wins-heading">Журнал маленьких перемог</h2>
+            </div>
+            <div class="wins-controls">
+              <span class="pill pill-accent hidden" id="wins-day-pill"></span>
+              <button type="button" class="btn btn-ghost btn-sm hidden" id="btn-clear-day-filter">Скинути</button>
+              <div class="search-wrap search-wrap-sm">
+                <svg class="icon search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <circle cx="11" cy="11" r="7"/>
+                  <path d="M20 20l-3.5-3.5"/>
+                </svg>
+                <input type="search" id="wins-search" class="input search-input" placeholder="Пошук у перемогах...">
+              </div>
+            </div>
+          </div>
+          <div class="wins-list" id="wins-list"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== DIALOGS ==================== -->
+  <dialog id="dialog-session-complete" closedby="none" aria-labelledby="dlg-session-title">
+    <form method="dialog" class="dialog-form" id="form-session-complete">
+      <div class="pill pill-success" id="dlg-session-badge">✓ Сесію завершено</div>
+      <h1 class="dialog-title" id="dlg-session-title">Спокійний крок уперед</h1>
+      <p class="dialog-sub">Запиши 1 рядок про те, що вдалося, і підказку для наступного легкого старту.</p>
+
+      <div class="field-group">
+        <label for="sc-win" class="field-label">1. Журнал маленьких перемог (що саме зробив сьогодні)</label>
+        <input type="text" id="sc-win" class="input" placeholder="Напр.: розібрав Depends() і додав 2 GET-ендпоінти" autofocus>
+      </div>
+
+      <div class="field-group">
+        <label for="sc-next" class="field-label">2. Перший крок на наступне заняття (зупинка посеред задачі)</label>
+        <input type="text" id="sc-next" class="input" placeholder="Напр.: дописати Pydantic-схему відповіді у routers/products.py">
+      </div>
+
+      <div class="field-group hidden" id="sc-topic-status-wrap">
+        <label for="sc-topic-status" class="field-label" id="sc-topic-status-label">Оновити статус теми</label>
+        <select id="sc-topic-status" class="input select"></select>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="submit" value="only_time" class="btn btn-ghost">Зберегти лише час</button>
+        <button type="submit" value="save" class="btn btn-primary" id="sc-save-btn">Зберегти сесію</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialog-manual-win" closedby="any" aria-labelledby="dlg-win-title">
+    <form method="dialog" class="dialog-form" id="form-manual-win">
+      <h1 class="dialog-title" id="dlg-win-title">Маленька перемога</h1>
+
+      <div class="field-group">
+        <label for="mw-text" class="field-label">Що саме вдалося зробити?</label>
+        <input type="text" id="mw-text" class="input" placeholder="Напр.: виправив міграцію Alembic і прогнав тести" autofocus>
+      </div>
+
+      <div class="field-row-2">
+        <div class="field-group">
+          <label for="mw-date" class="field-label">Дата</label>
+          <input type="date" id="mw-date" class="input">
+        </div>
+        <div class="field-group" id="mw-minutes-wrap">
+          <label for="mw-minutes" class="field-label">Хвилин (необов’язково)</label>
+          <input type="number" id="mw-minutes" class="input tabular" min="0" max="240" value="0">
+        </div>
+      </div>
+
+      <div class="field-group" id="mw-topic-wrap">
+        <label for="mw-topic" class="field-label">Тема дорожньої карти (необов’язково)</label>
+        <select id="mw-topic" class="input select"></select>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" id="btn-mw-cancel">Скасувати</button>
+        <button type="submit" value="save" class="btn btn-primary" id="mw-submit-btn">Додати</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialog-add-topic" closedby="any" aria-labelledby="dlg-topic-title">
+    <form method="dialog" class="dialog-form" id="form-add-topic">
+      <h1 class="dialog-title" id="dlg-topic-title">Додати власну тему</h1>
+
+      <div class="field-group">
+        <label for="at-stage" class="field-label">Етап</label>
+        <select id="at-stage" class="input select"></select>
+      </div>
+
+      <div class="field-group">
+        <label for="at-title" class="field-label">Назва теми</label>
+        <input type="text" id="at-title" class="input" placeholder="Напр.: Cursor vs Offset пагінація в PostgreSQL" autofocus>
+      </div>
+
+      <label class="checkbox-line">
+        <input type="checkbox" id="at-mini" class="chk">
+        <span>Позначити як мініпроєкт</span>
+      </label>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" id="btn-at-cancel">Скасувати</button>
+        <button type="submit" value="save" class="btn btn-primary">Додати тему</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialog-settings" closedby="any" aria-labelledby="dlg-settings-title">
+    <div class="dialog-form dialog-settings-form">
+      <div class="card-head">
+        <div>
+          <h1 class="dialog-title" id="dlg-settings-title">Налаштування і бекап</h1>
+          <p class="hint">Усі зміни інтерфейсу та звуку зберігаються локально.</p>
+        </div>
+        <button type="button" class="icon-btn" id="btn-settings-close" aria-label="Закрити">✕</button>
+      </div>
+
+      <div class="segmented dialog-tabs" id="settings-tabs" role="tablist" aria-label="Розділи налаштувань">
+        <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-settings-tab="appearance">Оформлення і звук</button>
+        <button type="button" class="seg-btn" role="tab" aria-selected="false" data-settings-tab="schedule">Графік</button>
+        <button type="button" class="seg-btn" role="tab" aria-selected="false" data-settings-tab="backup">Бекап і база</button>
+      </div>
+
+      <!-- Tab 1: Appearance & Sound -->
+      <div class="settings-tab-panel" id="settings-tab-appearance">
+        <div class="settings-card">
+          <div class="settings-card-head">
+            <div class="settings-card-title">Зовнішній вигляд</div>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-ui">Скинути</button>
+          </div>
+
+          <div class="field-group">
+            <div class="label-row">
+              <span class="field-label">Тема та атмосфера</span>
+              <span class="hint" id="settings-active-theme-name">Warm Obsidian</span>
+            </div>
+            <div class="theme-preset-grid theme-preset-grid-sm" id="settings-theme-grid" role="group" aria-label="Тема оформлення"></div>
+          </div>
+
+          <div class="field-group">
+            <div class="label-row">
+              <span class="field-label">Власний акцент</span>
+              <button type="button" class="link-btn-reset" data-accent-opt="default" id="btn-settings-accent-default">За темою</button>
+            </div>
+            <div class="swatch-row" id="settings-accent-row" role="group" aria-label="Акцентний колір">
+              <button type="button" class="swatch swatch-auto" data-accent-opt="default" aria-label="Акцент теми" title="За темою"></button>
+              <button type="button" class="swatch" data-accent-opt="sage" aria-label="Шавлія" title="Шавлія"></button>
+              <button type="button" class="swatch" data-accent-opt="teal" aria-label="Морський" title="Морський"></button>
+              <button type="button" class="swatch" data-accent-opt="stellar" aria-label="Зоряний синій" title="Зоряний синій"></button>
+              <button type="button" class="swatch" data-accent-opt="terracotta" aria-label="Теракота" title="Теракота"></button>
+              <button type="button" class="swatch" data-accent-opt="sakura" aria-label="Сакура" title="Сакура"></button>
+              <button type="button" class="swatch" data-accent-opt="lavender" aria-label="Лаванда" title="Лаванда"></button>
+            </div>
+          </div>
+
+          <div class="field-row-2">
+            <div class="field-group">
+              <span class="field-label">Щільність</span>
+              <div class="segmented" id="settings-density-seg" role="group" aria-label="Щільність">
+                <button type="button" class="seg-btn" data-density-opt="compact">Комп.</button>
+                <button type="button" class="seg-btn" data-density-opt="comfortable">Баланс</button>
+                <button type="button" class="seg-btn" data-density-opt="spacious">Широко</button>
+              </div>
+            </div>
+            <div class="field-group">
+              <span class="field-label">Розмір тексту</span>
+              <div class="segmented" id="settings-font-seg" role="group" aria-label="Розмір тексту">
+                <button type="button" class="seg-btn" data-font-opt="sm">A−</button>
+                <button type="button" class="seg-btn" data-font-opt="md">A</button>
+                <button type="button" class="seg-btn" data-font-opt="lg">A+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">Заокруглення карток</span>
+            <div class="segmented" id="settings-radius-seg" role="group" aria-label="Заокруглення карток">
+              <button type="button" class="seg-btn" data-radius-opt="sharp">Чіткі</button>
+              <button type="button" class="seg-btn" data-radius-opt="soft">М’які</button>
+              <button type="button" class="seg-btn" data-radius-opt="round">Округлі</button>
+            </div>
+          </div>
+
+          <label class="checkbox-line">
+            <input type="checkbox" id="settings-ambient" class="chk">
+            <span>М’яке фонове сяйво інтерфейсу</span>
+          </label>
+
+          <label class="checkbox-line">
+            <input type="checkbox" id="settings-liquid-glass" class="chk">
+            <span>Liquid Glass — напівпрозорі кнопки та панелі</span>
+          </label>
+
+          <div class="field-group">
+            <span class="field-label">Фонове зображення</span>
+            <div class="wallpaper-controls-compact">
+              <div class="wallpaper-btn-row">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-settings-pick-wallpaper">Обрати фото</button>
+                <button type="button" class="btn btn-ghost btn-sm hidden" id="btn-settings-clear-wallpaper">Прибрати</button>
+              </div>
+              <div class="wallpaper-sliders hidden" id="settings-wallpaper-sliders">
+                <div class="wallpaper-slider-row">
+                  <span>Затемнення</span>
+                  <input type="range" id="settings-wallpaper-dim" class="slider" min="0" max="85" value="48">
+                  <span class="tabular" id="settings-wallpaper-dim-val">48%</span>
+                </div>
+                <div class="wallpaper-slider-row">
+                  <span>Розмиття</span>
+                  <input type="range" id="settings-wallpaper-blur" class="slider" min="0" max="24" value="4">
+                  <span class="tabular" id="settings-wallpaper-blur-val">4px</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <div class="settings-card-title">Звуковий сигнал таймерів</div>
+          <label class="checkbox-line">
+            <input type="checkbox" id="settings-sound" class="chk">
+            <span>Відтворювати звук по завершенню фокусу та перерви</span>
+          </label>
+
+          <div class="field-group">
+            <label for="settings-sound-preset" class="field-label">Мелодія сигналу</label>
+            <select id="settings-sound-preset" class="input select">
+              <option value="chime">Спокійний дзвіночок</option>
+              <option value="singing_bowl">Тибетська чаша</option>
+              <option value="digital_soft">М’який подвійний тон</option>
+              <option value="system">Системний сигнал Windows</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <div class="label-row">
+              <label for="settings-sound-volume" class="field-label">Гучність</label>
+              <span class="hint tabular" id="settings-sound-volume-label">70%</span>
+            </div>
+            <div class="volume-test-row">
+              <input type="range" id="settings-sound-volume" class="slider" min="0" max="100" value="70">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-test-sound">Перевірити</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Customizable Weekly Schedule -->
+      <div class="settings-tab-panel hidden" id="settings-tab-schedule">
+        <div class="settings-card">
+          <div class="settings-card-head">
+            <div class="settings-card-title">Тижневий графік</div>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-schedule">Скинути</button>
+          </div>
+          <div class="schedule-presets-row" id="schedule-presets-row" role="group" aria-label="Швидкі шаблони графіка"></div>
+          <div class="schedule-days-list" id="schedule-days-editor" aria-label="Налаштування днів тижня"></div>
+          <p class="hint" id="schedule-editor-summary"></p>
+        </div>
+
+        <div class="settings-card">
+          <div class="settings-card-title">Щоденна норма часу</div>
+          <div class="field-row-2">
+            <div class="field-group">
+              <label for="schedule-min-minutes" class="field-label">Щоденний мінімум (хв)</label>
+              <input type="number" id="schedule-min-minutes" class="input input-sm tabular" min="5" max="180" value="20">
+            </div>
+            <div class="field-group">
+              <label for="schedule-target-minutes" class="field-label">Ціль на день (хв)</label>
+              <input type="number" id="schedule-target-minutes" class="input input-sm tabular" min="10" max="300" value="50">
+            </div>
+          </div>
+          <p class="hint">
+            День зараховується, коли виконано мінімум по таймеру, записано маленьку перемогу або поставлено галочку на дорожній карті.
+          </p>
+        </div>
+      </div>
+
+      <!-- Tab 3: Backup & Database -->
+      <div class="settings-tab-panel hidden" id="settings-tab-backup">
+        <div class="settings-card">
+          <div class="settings-card-title">Локальна база даних (SQLite)</div>
+          <div class="settings-path" id="settings-db-path"></div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-open-db-folder">Відкрити папку з базою</button>
+        </div>
+
+        <div class="settings-card">
+          <div class="settings-card-title">Резервне копіювання (офлайн)</div>
+          <p class="hint">
+            JSON зберігає весь прогрес, нотатки, посилання, сесії, журнал перемог та ваші налаштування. Перед імпортом автоматично створюється .bak-копія бази.
+          </p>
+          <div class="backup-row">
+            <button type="button" class="btn btn-primary" id="btn-export-json">Експорт JSON</button>
+            <button type="button" class="btn btn-secondary" id="btn-import-json">Імпорт JSON</button>
+            <button type="button" class="btn btn-secondary" id="btn-export-md">Експорт Markdown</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ==================== FLOATING ALWAYS-ON-TOP MUSIC PLAYER ==================== -->
+  <aside id="music-floating" class="music-floating hidden" aria-label="Плаваючий музичний плеєр">
+    <!-- Expanded / Draggable Header -->
+    <div class="music-header" id="music-drag-handle" title="Перетягніть вікно у зручне місце">
+      <div class="music-header-left">
+        <span class="music-disc" id="music-disc" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10" fill="currentColor" opacity="0.22"/>
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="12" cy="12" r="3.2" fill="currentColor"/>
+            <circle cx="12" cy="12" r="1.2" fill="var(--bg-card)"/>
+          </svg>
+        </span>
+        <span class="soundwave" id="music-header-wave" aria-hidden="true">
+          <svg viewBox="0 0 32 16" fill="none">
+            <defs><clipPath id="clip-hdr-wave"><rect x="0" y="0" width="32" height="16"/></clipPath></defs>
+            <g clip-path="url(#clip-hdr-wave)">
+              <path class="wave-line wave-back" d="M -32 8 Q -24 2 -16 8 T 0 8 T 16 8 T 32 8 T 48 8 T 64 8"/>
+              <path class="wave-line wave-front" d="M -32 8 Q -24 1 -16 8 T 0 8 T 16 8 T 32 8 T 48 8 T 64 8"/>
+            </g>
+          </svg>
+        </span>
+        <span class="music-title" id="music-active-title">Музика для фокусу</span>
+      </div>
+      <div class="music-header-actions">
+        <button type="button" class="icon-btn icon-btn-sm" id="btn-music-minimize" title="Згорнути в міні-капсулу" aria-label="Згорнути плеєр">—</button>
+        <button type="button" class="icon-btn icon-btn-sm" id="btn-music-close" title="Зупинити і закрити" aria-label="Закрити плеєр">✕</button>
+      </div>
+    </div>
+
+    <!-- Body stays mounted (never display:none) when minimized so playback continues uninterrupted -->
+    <div class="music-body" id="music-body">
+      <div class="music-stage" id="music-stage">
+        <!-- Idle calm animated wave state -->
+        <div class="music-empty" id="music-empty">
+          <div class="wave-rings" aria-hidden="true">
+            <span></span><span></span><span></span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"/>
+              <circle cx="6" cy="18" r="3"/>
+              <circle cx="18" cy="16" r="3"/>
+            </svg>
+          </div>
+          <div class="music-empty-title">Фокус-музика онлайн</div>
+          <div class="music-empty-sub">Оберіть станцію нижче або вставте посилання з YouTube, Spotify чи онлайн-радіо</div>
+        </div>
+
+        <!-- Iframe embed container (YouTube / Spotify) -->
+        <iframe
+          id="music-iframe"
+          class="music-iframe hidden"
+          title="Вбудований музичний плеєр"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen
+        ></iframe>
+
+        <!-- Direct audio / radio flowing sound-wave visualizer container -->
+        <div class="music-audio-box hidden" id="music-audio-box">
+          <canvas id="audio-wave-canvas" class="audio-wave-canvas" aria-hidden="true"></canvas>
+          <div class="audio-now-title" id="audio-now-title">Радіо-потік</div>
+          <div class="audio-controls">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-audio-toggle">Пауза</button>
+            <input type="range" id="audio-volume" class="slider audio-slider" min="0" max="100" value="65" aria-label="Гучність радіо">
+          </div>
+          <audio id="music-audio" preload="none"></audio>
+        </div>
+      </div>
+
+      <!-- URL input row -->
+      <div class="music-url-row">
+        <input type="url" id="music-url-input" class="input input-sm" placeholder="YouTube, Spotify або MP3-потік URL...">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-music-play-url" title="Відтворити">▶</button>
+        <button type="button" class="icon-btn icon-btn-sm" id="btn-music-save-url" title="Зберегти в мої станції" aria-label="Зберегти станцію">★</button>
+        <button type="button" class="icon-btn icon-btn-sm" id="btn-music-open-ext" title="Відкрити у браузері" aria-label="Відкрити в браузері">↗</button>
+      </div>
+
+      <!-- Quick Stations list -->
+      <div class="music-stations" id="music-stations"></div>
+
+      <div class="music-footnote" id="music-footnote">
+        Працює поверх усіх вкладок. Якщо YouTube блокує вбудовування — натисніть ↗.
+      </div>
+    </div>
+
+    <!-- Minimized Draggable Floating Pill (shown only when minimized) -->
+    <div class="music-mini-pill hidden" id="music-mini-pill" role="button" tabindex="0" title="Перетягніть у будь-яке місце або натисніть, щоб розгорнути">
+      <span class="mini-drag-dots" aria-hidden="true">⋮⋮</span>
+      <span class="music-disc" id="music-pill-disc" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="12" cy="12" r="3" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="soundwave active" id="music-pill-wave" aria-hidden="true">
+        <svg viewBox="0 0 32 16" fill="none">
+          <defs><clipPath id="clip-pill-wave"><rect x="0" y="0" width="32" height="16"/></clipPath></defs>
+          <g clip-path="url(#clip-pill-wave)">
+            <path class="wave-line wave-back" d="M -32 8 Q -24 2 -16 8 T 0 8 T 16 8 T 32 8 T 48 8 T 64 8"/>
+            <path class="wave-line wave-front" d="M -32 8 Q -24 1 -16 8 T 0 8 T 16 8 T 32 8 T 48 8 T 64 8"/>
+          </g>
+        </svg>
+      </span>
+      <span class="music-mini-title" id="music-mini-title">Музика грає</span>
+      <button type="button" class="icon-btn icon-btn-sm music-mini-expand" id="btn-music-expand" title="Розгорнути плеєр" aria-label="Розгорнути плеєр">↗</button>
+    </div>
+  </aside>
+
+  <dialog id="dialog-import-roadmap" closedby="any" aria-labelledby="dlg-import-title">
+    <div class="dialog-form">
+      <div class="card-head">
+        <div>
+          <h1 class="dialog-title" id="dlg-import-title">Мої дорожні карти</h1>
+          <p class="hint">Імпортуйте власну карту з .md, .txt або .json — поточна залишиться незмінною.</p>
+        </div>
+        <button type="button" class="icon-btn" id="btn-import-close" aria-label="Закрити">✕</button>
+      </div>
+
+      <div class="settings-card">
+        <div class="settings-card-title">Швидкий імпорт із файлу</div>
+        <pre class="format-preview"><code># Назва карти
+## Етап 1. Основи
+- [ ] Перша тема
+- [ ] [Мініпроєкт] Практика
+## Етап 2. База [MIN. JOB READY]
+- [x] Вже пройдена тема</code></pre>
+        <div class="backup-row">
+          <button type="button" class="btn btn-primary" id="btn-pick-roadmap-file">Вибрати файл (.md / .json)</button>
+          <button type="button" class="btn btn-secondary" id="btn-save-roadmap-template">Завантажити шаблон</button>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <div class="settings-card-title">Збережені карти</div>
+        <div class="roadmaps-manage-list" id="roadmaps-manage-list"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dialog-rename-station" closedby="any" aria-labelledby="dlg-rename-station-title">
+    <form method="dialog" class="dialog-form" id="form-rename-station">
+      <h1 class="dialog-title" id="dlg-rename-station-title">Перейменувати сет / станцію</h1>
+      <div class="field-group">
+        <label for="rs-name" class="field-label">Назва у плеєрі</label>
+        <input type="text" id="rs-name" class="input" maxlength="60" placeholder="Напр.: Вечірній Lo-Fi для коду" autofocus>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" id="btn-rs-cancel">Скасувати</button>
+        <button type="submit" value="save" class="btn btn-primary">Зберегти</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialog-confirm" closedby="any" aria-labelledby="dlg-confirm-title">
+    <form method="dialog" class="dialog-form">
+      <h1 class="dialog-title" id="dlg-confirm-title">Підтвердження</h1>
+      <p class="dialog-sub" id="dlg-confirm-text"></p>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" class="btn btn-ghost" autofocus>Скасувати</button>
+        <button type="submit" value="confirm" class="btn btn-danger-solid" id="dlg-confirm-ok">Підтвердити</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ==================== THEME & ATMOSPHERE POPOVER ==================== -->
+  <div id="theme-popover" popover="auto" class="theme-popover" aria-label="Тема та атмосфера">
+    <div class="theme-popover-head">
+      <div>
+        <div class="eyebrow">Атмосфера</div>
+        <div class="theme-popover-title">Тема та палітра</div>
+      </div>
+      <span class="pill pill-accent" id="popover-active-theme-label">Warm Obsidian</span>
+    </div>
+
+    <div class="theme-preset-grid" id="popover-theme-grid" role="group" aria-label="Вибір теми"></div>
+
+    <div class="hairline"></div>
+
+    <div class="field-group">
+      <div class="label-row">
+        <span class="field-label">Акцентна палітра</span>
+        <span class="hint" id="popover-accent-label">За темою</span>
+      </div>
+      <div class="swatch-row" id="popover-accent-row" role="group" aria-label="Власний акцентний колір">
+        <button type="button" class="swatch swatch-auto" data-accent-opt="default" aria-label="За темою" title="За темою"></button>
+        <button type="button" class="swatch" data-accent-opt="sage" aria-label="Шавлія" title="Шавлія"></button>
+        <button type="button" class="swatch" data-accent-opt="teal" aria-label="Морський" title="Морський"></button>
+        <button type="button" class="swatch" data-accent-opt="stellar" aria-label="Зоряний синій" title="Зоряний синій"></button>
+        <button type="button" class="swatch" data-accent-opt="terracotta" aria-label="Теракота" title="Теракота"></button>
+        <button type="button" class="swatch" data-accent-opt="sakura" aria-label="Сакура" title="Сакура"></button>
+        <button type="button" class="swatch" data-accent-opt="lavender" aria-label="Лаванда" title="Лаванда"></button>
+      </div>
+    </div>
+
+    <label class="checkbox-line theme-popover-ambient">
+      <input type="checkbox" id="popover-ambient" class="chk">
+      <span>Атмосферний градієнт та скло</span>
+    </label>
+
+    <label class="checkbox-line">
+      <input type="checkbox" id="popover-liquid-glass" class="chk">
+      <span>Liquid Glass (рідке скло)</span>
+    </label>
+
+    <div class="wallpaper-controls-compact">
+      <div class="wallpaper-btn-row">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-pick-wallpaper">Фонове фото</button>
+        <button type="button" class="btn btn-ghost btn-sm hidden" id="btn-clear-wallpaper">Прибрати</button>
+      </div>
+      <div class="wallpaper-sliders hidden" id="popover-wallpaper-sliders">
+        <div class="wallpaper-slider-row">
+          <span>Затемнення</span>
+          <input type="range" id="popover-wallpaper-dim" class="slider" min="0" max="85" value="48">
+          <span class="tabular" id="popover-wallpaper-dim-val">48%</span>
+        </div>
+        <div class="wallpaper-slider-row">
+          <span>Розмиття</span>
+          <input type="range" id="popover-wallpaper-blur" class="slider" min="0" max="24" value="4">
+          <span class="tabular" id="popover-wallpaper-blur-val">4px</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="celebration-layer" class="celebration-layer" aria-hidden="true"></div>
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
