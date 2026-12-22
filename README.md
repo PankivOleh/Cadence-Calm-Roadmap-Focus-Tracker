@@ -1,6 +1,6 @@
 # Cadence — Calm Roadmap & Focus Tracker
 
-**Cadence** — спокійний офлайн десктоп-трекер навчання, звичок і дорожніх карт без вигорання та агресивної гейміфікації. Побудовано на **HTML5 / CSS3 / ES2022** усередині нативного вікна **Edge WebView2 (`pywebview`)**, із повністю локальним збереженням усіх даних та налаштувань у **SQLite**.
+**Cadence** — спокійний офлайн десктоп-трекер навчання, звичок і дорожніх карт без вигорання та агресивної гейміфікації. Побудовано на **HTML5 / CSS3 / ES2022** усередині нативного вікна **`pywebview`** (Edge WebView2 на Windows, WebKit на macOS, GTK/Qt WebKit на Linux), із повністю локальним збереженням усіх даних та налаштувань у **SQLite**.
 
 ---
 
@@ -76,7 +76,13 @@
 
 ---
 
-## Локальний запуск (Windows / PowerShell)
+## Встановлення та запуск
+
+**Вимоги:** Python **3.11+** (перевірити: `python --version` або `python3 --version`).
+
+### Windows (PowerShell)
+
+> На Windows 10/11 рушій **Microsoft Edge WebView2** зазвичай уже встановлено в системі. Якщо вікно не відкривається, встановіть [Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/).
 
 ```powershell
 # 1. Створити віртуальне середовище
@@ -92,18 +98,63 @@ python -m pip install -r requirements.txt
 python main.py
 ```
 
-## Тести та збірка `.exe`
+### macOS (Terminal)
+
+> На macOS `pywebview` використовує системний **WebKit (Cocoa)** — додаткові браузерні рушії не потрібні.
+
+```bash
+# 1. Створити та активувати віртуальне середовище
+python3 -m venv .venv
+source .venv/bin/activate
+
+# 2. Встановити залежності
+python3 -m pip install -r requirements.txt
+
+# 3. Запустити програму
+python3 main.py
+```
+
+### Linux (Ubuntu / Debian, Fedora, Arch)
+
+На Linux `pywebview` потребує системного WebKit-бекенду (GTK або Qt).
+
+**1. Встановіть системні пакети для GTK + WebKitGTK:**
+
+- **Ubuntu / Debian:**
+  ```bash
+  sudo apt update
+  sudo apt install -y python3-venv python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-webkit2-4.1
+  ```
+- **Fedora:**
+  ```bash
+  sudo dnf install -y python3-gobject gtk3 webkit2gtk4.1
+  ```
+- **Arch Linux:**
+  ```bash
+  sudo pacman -S python-gobject gtk3 webkit2gtk-4.1
+  ```
+
+**2. Створіть середовище (з доступом до системного `PyGObject`) та запустіть застосунок:**
+
+```bash
+python3 -m venv .venv --system-site-packages
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+python3 main.py
+```
+
+> **Порада:** за бажанням шлях до файлу бази даних можна перевизначити через прапорець `python main.py --db-path /шлях/до/roadmap.db` або змінну середовища `ROADMAP_DB_PATH`.
+
+---
+
+## Тести та збірка `.exe` (Windows)
 
 ```powershell
+# Юніт-тести (працюють на всіх ОС)
 .\.venv\Scripts\python.exe -m pytest -v
+
+# Збірка автономного Windows-файлу (dist\Cadence.exe)
 .\.venv\Scripts\python.exe build_exe.py
 ```
 
 Готовий автономний файл з’явиться у `dist\Cadence.exe`.
-
-## Пуш на GitHub
-
-```powershell
-git remote add origin https://github.com/<your-username>/cadence.git
-git push -u origin main
-```

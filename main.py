@@ -148,11 +148,12 @@ def main(argv: list[str] | None = None) -> int:
                 pass
 
     start_kwargs: dict[str, object] = {
-        "gui": "edgechromium",
         "http_server": True,
         "private_mode": True,
     }
-    if icon_path.exists():
+    if sys.platform == "win32":
+        start_kwargs["gui"] = "edgechromium"
+    if icon_path.exists() and sys.platform != "darwin":
         start_kwargs["icon"] = str(icon_path)
 
     if args.smoke_test:
